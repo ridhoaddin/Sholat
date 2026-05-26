@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker Sholat Lima Waktu</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ░░ SIDEBAR ░░ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">☾</div>
+    <div class="brand-text">
+      <span class="brand-title">Sholat</span>
+      <span class="brand-sub">Habit Tracker</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" onclick="showView('dashboard')" id="nav-dashboard">
+      <span class="nav-icon">⊞</span><span>Dashboard</span>
+    </button>
+    <button class="nav-btn" onclick="showView('tracker')" id="nav-tracker">
+      <span class="nav-icon">✦</span><span>Tracker Harian</span>
+    </button>
+    <button class="nav-btn" onclick="showView('stats')" id="nav-stats">
+      <span class="nav-icon">◈</span><span>Statistik</span>
+    </button>
+    <button class="nav-btn" onclick="showView('target')" id="nav-target">
+      <span class="nav-icon">◎</span><span>Target & Niat</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-quote">
+    <p class="arabic-text">إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا</p>
+    <p class="quote-src">QS. An-Nisa: 103</p>
+  </div>
+
+  <div class="sidebar-streak">
+    <div class="streak-flame">🔥</div>
+    <div class="streak-info">
+      <span class="streak-num" id="sidebar-streak">0</span>
+      <span class="streak-label">hari streak</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ░░ HAMBURGER ░░ -->
+<button class="hamburger" onclick="toggleSidebar()" id="hamburger">☰</button>
+
+<!-- ░░ MAIN ░░ -->
+<main class="main" id="main">
+
+  <!-- ═══ DASHBOARD VIEW ═══ -->
+  <section class="view active" id="view-dashboard">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Dashboard</h1>
+        <p class="view-sub" id="today-label">Hari ini, memuat...</p>
+      </div>
+      <div class="month-nav">
+        <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+        <span class="month-display" id="month-display">—</span>
+        <button class="month-btn" onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+
+    <!-- Today's quick-fill -->
+    <div class="today-card">
+      <div class="today-card-header">
+        <span class="today-card-title">Sholat Hari Ini</span>
+        <span class="today-badge" id="today-total-badge">0 / 5</span>
+      </div>
+      <div class="sholat-quick" id="today-quick">
+        <button class="sholat-pill" data-waktu="subuh"   onclick="toggleToday('subuh')">   <span class="pill-icon">🌙</span><span>Subuh</span>   </button>
+        <button class="sholat-pill" data-waktu="dzuhur"  onclick="toggleToday('dzuhur')">  <span class="pill-icon">☀️</span><span>Dzuhur</span>  </button>
+        <button class="sholat-pill" data-waktu="ashar"   onclick="toggleToday('ashar')">   <span class="pill-icon">🌤️</span><span>Ashar</span>   </button>
+        <button class="sholat-pill" data-waktu="maghrib" onclick="toggleToday('maghrib')"> <span class="pill-icon">🌅</span><span>Maghrib</span> </button>
+        <button class="sholat-pill" data-waktu="isya"    onclick="toggleToday('isya')">    <span class="pill-icon">🌃</span><span>Isya</span>    </button>
+      </div>
+      <div class="today-progress-bar">
+        <div class="today-progress-fill" id="today-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon green">✦</div>
+        <div class="stat-body">
+          <span class="stat-num" id="stat-total">0</span>
+          <span class="stat-label">Total Sholat Bulan Ini</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold">◎</div>
+        <div class="stat-body">
+          <span class="stat-num" id="stat-complete">0</span>
+          <span class="stat-label">Hari Lengkap 5/5</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon teal">▣</div>
+        <div class="stat-body">
+          <span class="stat-num" id="stat-pct">0%</span>
+          <span class="stat-label">Persentase Sukses</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🔥</div>
+        <div class="stat-body">
+          <span class="stat-num" id="stat-streak">0</span>
+          <span class="stat-label">Hari Streak</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly mini calendar heatmap -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <h2 class="section-title">Kalender Bulan Ini</h2>
+        <div class="legend">
+          <span class="legend-dot green"></span><span>Lengkap</span>
+          <span class="legend-dot yellow"></span><span>Sebagian</span>
+          <span class="legend-dot red"></span><span>Kurang</span>
+          <span class="legend-dot empty"></span><span>Kosong</span>
+        </div>
+      </div>
+      <div class="calendar-grid" id="calendar-grid"></div>
+    </div>
+
+    <!-- Weekly bar chart -->
+    <div class="section-card">
+      <h2 class="section-title">Grafik Mingguan</h2>
+      <div class="bar-chart" id="bar-chart"></div>
+      <div class="bar-labels" id="bar-labels"></div>
+    </div>
+  </section>
+
+  <!-- ═══ TRACKER VIEW ═══ -->
+  <section class="view" id="view-tracker">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Tracker Harian</h1>
+        <p class="view-sub">Catat sholat setiap hari</p>
+      </div>
+      <div class="month-nav">
+        <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+        <span class="month-display" id="month-display-2">—</span>
+        <button class="month-btn" onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+
+    <div class="tracker-table-wrap">
+      <table class="tracker-table" id="tracker-table">
+        <thead>
+          <tr>
+            <th>Tgl</th>
+            <th>Hari</th>
+            <th><span class="th-icon">🌙</span><br>Subuh</th>
+            <th><span class="th-icon">☀️</span><br>Dzuhur</th>
+            <th><span class="th-icon">🌤️</span><br>Ashar</th>
+            <th><span class="th-icon">🌅</span><br>Maghrib</th>
+            <th><span class="th-icon">🌃</span><br>Isya</th>
+            <th>Total</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="tracker-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ STATS VIEW ═══ -->
+  <section class="view" id="view-stats">
+    <div class="view-header">
+      <h1 class="view-title">Statistik</h1>
+      <p class="view-sub">Pantau perkembanganmu</p>
+    </div>
+
+    <!-- Per-sholat breakdown -->
+    <div class="section-card">
+      <h2 class="section-title">Konsistensi Per Waktu Sholat</h2>
+      <div class="sholat-bars" id="sholat-bars"></div>
+    </div>
+
+    <!-- 12-month heatmap -->
+    <div class="section-card">
+      <h2 class="section-title">Rekap Tahunan <span id="year-label"></span></h2>
+      <div class="year-grid" id="year-grid"></div>
+      <div class="month-labels" id="month-labels"></div>
+    </div>
+
+    <!-- Best / worst day -->
+    <div class="two-col">
+      <div class="section-card">
+        <h2 class="section-title">Hari Terbaik</h2>
+        <div class="best-day" id="best-day">—</div>
+      </div>
+      <div class="section-card">
+        <h2 class="section-title">Waktu Sholat Terkonsisten</h2>
+        <div class="best-day" id="best-sholat">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TARGET VIEW ═══ -->
+  <section class="view" id="view-target">
+    <div class="view-header">
+      <h1 class="view-title">Target & Niat</h1>
+      <p class="view-sub">Luruskan niat, raih istiqomah</p>
+    </div>
+
+    <div class="section-card target-card">
+      <h2 class="section-title">🎯 Target Bulan Ini</h2>
+      <textarea class="target-input" id="target-bulan" placeholder="Tulis targetmu untuk bulan ini..." oninput="saveTarget()"></textarea>
+    </div>
+
+    <div class="section-card target-card">
+      <h2 class="section-title">🌟 Target Tahunan</h2>
+      <textarea class="target-input" id="target-tahun" placeholder="Tulis targetmu untuk tahun ini..." oninput="saveTarget()"></textarea>
+    </div>
+
+    <div class="section-card target-card">
+      <h2 class="section-title">✍️ Niat & Motivasi Pribadi</h2>
+      <textarea class="target-input tall" id="target-niat" placeholder="Tuliskan niat dan motivasimu di sini..." oninput="saveTarget()"></textarea>
+    </div>
+
+    <div class="quotes-section">
+      <h2 class="section-title">📿 Hadits & Ayat Pilihan</h2>
+      <div class="quotes-grid" id="quotes-grid"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
